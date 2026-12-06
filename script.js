@@ -1,11 +1,12 @@
 const root = document.documentElement;
 const themeToggle = document.querySelector(".theme-toggle");
 const savedTheme = localStorage.getItem("portfolio-theme");
-if (savedTheme === "dark") root.dataset.theme = "dark";
+if (savedTheme === "dark" || savedTheme === "light") root.dataset.theme = savedTheme;
 function updateThemeButton() {
   const dark = root.dataset.theme === "dark";
   themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-  themeToggle.querySelector(".theme-icon").textContent = dark ? "☀" : "◐";
+  themeToggle.querySelector(".theme-icon").textContent = dark ? "☀" : "☾";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#090b0a" : "#f4f5f1";
 }
 updateThemeButton();
 themeToggle.addEventListener("click", () => {
@@ -13,30 +14,56 @@ themeToggle.addEventListener("click", () => {
   localStorage.setItem("portfolio-theme", root.dataset.theme);
   updateThemeButton();
 });
-const menuButton = document.querySelector(".menu-toggle");
-const navLinks = document.querySelector(".nav-links");
-menuButton.addEventListener("click", () => {
-  const open = menuButton.getAttribute("aria-expanded") === "true";
-  menuButton.setAttribute("aria-expanded", String(!open));
-  menuButton.setAttribute("aria-label", open ? "Open navigation" : "Close navigation");
-  navLinks.classList.toggle("is-open", !open);
+
+const commandDialog = document.getElementById("command-dialog");
+const commandSearch = document.getElementById("command-search");
+const commandItems = [...document.querySelectorAll("#command-list a")];
+function openCommandPalette() {
+  if (!commandDialog.open) commandDialog.showModal();
+  commandSearch.value = "";
+  commandItems.forEach(item => item.hidden = false);
+  requestAnimationFrame(() => commandSearch.focus());
+}
+document.querySelectorAll("[data-command-open]").forEach(button => button.addEventListener("click", openCommandPalette));
+document.querySelector(".command-close").addEventListener("click", () => commandDialog.close());
+commandDialog.addEventListener("click", event => {
+  if (event.target === commandDialog) commandDialog.close();
 });
-navLinks.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-  menuButton.setAttribute("aria-expanded", "false");
-  menuButton.setAttribute("aria-label", "Open navigation");
-  navLinks.classList.remove("is-open");
-}));
+commandItems.forEach(item => item.addEventListener("click", () => commandDialog.close()));
+commandSearch.addEventListener("input", () => {
+  const query = commandSearch.value.trim().toLowerCase();
+  commandItems.forEach(item => item.hidden = !item.textContent.toLowerCase().includes(query) && !item.dataset.command.includes(query));
+});
+document.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    commandDialog.open ? commandDialog.close() : openCommandPalette();
+  }
+  if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName) && !commandDialog.open) {
+    event.preventDefault();
+    searchInput.focus();
+    document.getElementById("work").scrollIntoView({ behavior: "smooth" });
+  }
+});
+
 const cards = [...document.querySelectorAll(".project-card")];
 const filters = [...document.querySelectorAll(".filter-button")];
 const searchInput = document.getElementById("project-search");
+const resultLabel = document.getElementById("project-result");
+const projectGrid = document.querySelector(".project-grid");
+const viewButtons = [...document.querySelectorAll(".view-button")];
 let activeFilter = "all";
 function filterProjects() {
   const query = searchInput.value.trim().toLowerCase();
+  let visibleCount = 0;
   cards.forEach(card => {
     const matchesCategory = activeFilter === "all" || card.dataset.category.split(" ").includes(activeFilter);
     const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
-    card.classList.toggle("is-hidden", !(matchesCategory && matchesSearch));
+    const visible = matchesCategory && matchesSearch;
+    card.classList.toggle("is-hidden", !visible);
+    if (visible) visibleCount++;
   });
+  resultLabel.textContent = visibleCount ? "Showing " + visibleCount + " of " + cards.length + " projects" : "No projects match that search";
 }
 filters.forEach(button => button.addEventListener("click", () => {
   activeFilter = button.dataset.filter;
@@ -48,13 +75,18 @@ filters.forEach(button => button.addEventListener("click", () => {
   filterProjects();
 }));
 searchInput.addEventListener("input", filterProjects);
-document.addEventListener("keydown", event => {
-  if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
-    event.preventDefault();
-    searchInput.focus();
-  }
-});
-const dialog = document.getElementById("project-dialog");
+viewButtons.forEach(button => button.addEventListener("click", () => {
+  const listView = button.dataset.view === "list";
+  projectGrid.classList.toggle("is-list", listView);
+  viewButtons.forEach(item => {
+    const active = item === button;
+    item.classList.toggle("is-active", active);
+    item.setAttribute("aria-pressed", String(active));
+  });
+}));
+filterProjects();
+
+const projectDialog = document.getElementById("project-dialog");
 const dialogTitle = document.getElementById("dialog-title");
 const dialogDescription = document.getElementById("dialog-description");
 const dialogKicker = document.getElementById("dialog-kicker");
@@ -79,12 +111,13 @@ document.querySelectorAll(".quick-view").forEach(button => button.addEventListen
   const repo = card.querySelector('a[href*="github.com"]');
   dialogLink.hidden = !repo;
   if (repo) dialogLink.href = repo.href;
-  dialog.showModal();
+  projectDialog.showModal();
 }));
-dialog.addEventListener("click", event => {
-  if (event.target === dialog) dialog.close();
+projectDialog.addEventListener("click", event => {
+  if (event.target === projectDialog) projectDialog.close();
 });
-document.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
+document.querySelector(".project-dialog .dialog-close").addEventListener("click", () => projectDialog.close());
+
 cards.forEach(card => card.addEventListener("pointermove", event => {
   const box = card.getBoundingClientRect();
   card.style.setProperty("--pointer-x", ((event.clientX - box.left) / box.width * 100) + "%");
@@ -98,6 +131,7 @@ document.getElementById("contact-form").addEventListener("submit", event => {
   const body = encodeURIComponent(["Name: " + data.get("name"), "Email: " + data.get("email"), "", data.get("message")].join(String.fromCharCode(10)));
   window.location.href = "mailto:shawsrishti61@gmail.com?subject=" + subject + "&body=" + body;
 });
+
 const progressBar = document.getElementById("reading-progress-bar");
 const backToTop = document.getElementById("back-to-top");
 function updateScrollState() {
@@ -109,14 +143,31 @@ window.addEventListener("scroll", updateScrollState, { passive: true });
 window.addEventListener("resize", updateScrollState);
 updateScrollState();
 backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
 if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+  const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
     if (entry.isIntersecting) {
       entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
+      revealObserver.unobserve(entry.target);
     }
   }), { threshold: 0.12 });
-  document.querySelectorAll(".section-head,.project-card,.toolkit-card,.timeline-item,.recognition-row,.intro-content")
-    .forEach(item => { item.classList.add("reveal"); observer.observe(item); });
+  document.querySelectorAll(".section-head,.project-card,.toolkit-card,.timeline-item,.intro-content")
+    .forEach(item => { item.classList.add("reveal"); revealObserver.observe(item); });
   document.documentElement.classList.add("reveal-ready");
+
+  const sectionObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      document.querySelectorAll(".nav-dock a").forEach(link => {
+        const active = link.getAttribute("href") === "#" + entry.target.id;
+        link.classList.toggle("is-current", active);
+        if (active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    }
+  }), { rootMargin: "-35% 0px -55% 0px" });
+  document.querySelectorAll("main section[id]").forEach(section => sectionObserver.observe(section));
 }
+
+document.querySelectorAll(".nav-dock a").forEach(link => link.addEventListener("click", () => {
+  if (commandDialog.open) commandDialog.close();
+}));
