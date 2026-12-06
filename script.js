@@ -39,31 +39,22 @@ document.addEventListener("keydown", event => {
     event.preventDefault();
     commandDialog.open ? commandDialog.close() : openCommandPalette();
   }
-  if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName) && !commandDialog.open) {
-    event.preventDefault();
-    searchInput.focus();
-    document.getElementById("work").scrollIntoView({ behavior: "smooth" });
-  }
 });
 
 const cards = [...document.querySelectorAll(".project-card")];
 const filters = [...document.querySelectorAll(".filter-button")];
-const searchInput = document.getElementById("project-search");
 const resultLabel = document.getElementById("project-result");
 const projectGrid = document.querySelector(".project-grid");
 const viewButtons = [...document.querySelectorAll(".view-button")];
 let activeFilter = "all";
 function filterProjects() {
-  const query = searchInput.value.trim().toLowerCase();
   let visibleCount = 0;
   cards.forEach(card => {
     const matchesCategory = activeFilter === "all" || card.dataset.category.split(" ").includes(activeFilter);
-    const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
-    const visible = matchesCategory && matchesSearch;
-    card.classList.toggle("is-hidden", !visible);
-    if (visible) visibleCount++;
+    card.classList.toggle("is-hidden", !matchesCategory);
+    if (matchesCategory) visibleCount++;
   });
-  resultLabel.textContent = visibleCount ? "Showing " + visibleCount + " of " + cards.length + " projects" : "No projects match that search";
+  resultLabel.textContent = "Showing " + visibleCount + " of " + cards.length + " projects";
 }
 filters.forEach(button => button.addEventListener("click", () => {
   activeFilter = button.dataset.filter;
@@ -74,7 +65,6 @@ filters.forEach(button => button.addEventListener("click", () => {
   });
   filterProjects();
 }));
-searchInput.addEventListener("input", filterProjects);
 viewButtons.forEach(button => button.addEventListener("click", () => {
   const listView = button.dataset.view === "list";
   projectGrid.classList.toggle("is-list", listView);
