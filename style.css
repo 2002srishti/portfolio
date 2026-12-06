@@ -40,3 +40,5 @@ header.topbar{clip-path:none}
 .project-grid.is-list .project-card.is-hidden{display:none}
 .toolkit-source{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:15px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--surface) 75%,transparent)}.toolkit-source>div>span{color:var(--lime);font:8px "DM Mono",monospace;letter-spacing:.08em}.toolkit-source p{margin:5px 0 0;color:var(--muted);font-size:10px}.toolkit-source>p{text-align:right}
 @media(max-width:700px){.toolkit-source{align-items:flex-start;flex-direction:column;gap:7px}.toolkit-source>p{text-align:left}}
+.skill-marquee{overflow-x:auto;mask-image:none;-webkit-mask-image:none;scrollbar-width:thin;scrollbar-color:var(--line) transparent;cursor:grab}.skill-marquee:active{cursor:grabbing}.skill-marquee .marquee-track{animation:none;width:max-content}.skill-marquee:hover .marquee-track{animation:none}
+.toolkit-source>a{color:var(--lime);font-size:10px;white-space:nowrap}.toolkit-source>a:hover{text-decoration:underline}
