@@ -14,6 +14,7 @@
         href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="contact-config.js" defer></script>
     <script src="script.js" defer></script>
 </head>
 
@@ -249,9 +250,10 @@
                     <div class="toolkit-card"><span class="toolkit-number">03</span>
                         <h3>Data, migrations &amp; messaging</h3>
                         <p>Modeling relational data, managing schema changes and connecting async services.</p>
-                        <div class="tag-row"><span>MySQL</span><span>PostgreSQL</span><span>MongoDB</span><span>Spring
+                        <div class="tag-row"><span>SQL</span><span>MySQL</span><span>PostgreSQL</span><span>MongoDB</span><span>Spring
                                 Data JPA</span><span>Flyway migrations</span><span>Relational design</span><span>Query
-                                optimization</span><span>Indexing</span><span>ACID transactions</span><span>Apache
+                                optimization</span><span>Indexing</span><span>ACID properties</span><span>Transaction
+                                management</span><span>Apache
                                 Kafka</span></div>
                     </div>
                     <div class="toolkit-card"><span class="toolkit-number">04</span>
@@ -276,12 +278,6 @@
                                 GitHub</span><span>Maven</span><span>Gradle</span><span>Docker
                                 Compose</span><span>SDLC</span><span>Agile</span></div>
                     </div>
-                </div>
-                <div class="toolkit-source">
-                    <div><span>COMPANY REPOSITORY REVIEW</span>
-                        <p>HawkStack AuthService public repository</p>
-                    </div>
-                    <a href="https://github.com/srishti0925/AuthService" target="_blank" rel="noreferrer">View repository ↗</a>
                 </div>
             </div>
         </section>
@@ -324,7 +320,7 @@
                     <h2>Have a good<br>problem to <span>solve?</span></h2>
                     <p class="contact-intro">I’m open to software engineering opportunities across India. Tell me what
                         you’re building.</p>
-                    <a class="contact-email" href="mailto:shawsrishti61@gmail.com">shawsrishti61@gmail.com
+                    <a class="contact-email" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=shawsrishti61%40gmail.com" target="_blank" rel="noreferrer">shawsrishti61@gmail.com
                         <span>↗</span></a>
                     <div class="social-links"><a href="https://www.linkedin.com/in/srishti-shaw-0b4227241/"
                             target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/2002srishti"
@@ -336,8 +332,10 @@
                         autocomplete="email" placeholder="you@company.com" required>
                     <label for="message">What’s on your mind?</label><textarea id="message" name="message" rows="4"
                         placeholder="A little context helps…" required></textarea>
-                    <button class="button button-light" type="submit">Open email draft <span>↗</span></button>
-                    <p class="form-note" aria-live="polite">This opens your email app with the message ready to send.
+                    <div class="contact-trap" aria-hidden="true"><label for="company-website">Leave this field empty</label><input id="company-website" name="company_website" tabindex="-1" autocomplete="off"></div>
+                    <div class="contact-actions"><button class="button button-light" type="submit">Submit message <span>↗</span></button>
+                        <button class="button button-email-fallback" id="open-email-draft" type="button">Open email draft</button></div>
+                    <p class="form-note" id="form-note" role="status" aria-live="polite">Without database setup, Submit opens a Gmail draft.
                     </p>
                 </form>
             </div>

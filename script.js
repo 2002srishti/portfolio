@@ -114,12 +114,62 @@ cards.forEach(card => card.addEventListener("pointermove", event => {
   card.style.setProperty("--pointer-y", ((event.clientY - box.top) / box.height * 100) + "%");
 }));
 document.getElementById("year").textContent = new Date().getFullYear();
-document.getElementById("contact-form").addEventListener("submit", event => {
+const contactForm = document.getElementById("contact-form");
+const formNote = document.getElementById("form-note");
+function openContactEmailDraft(data) {
+  const subject = "Portfolio enquiry from " + String(data.get("name")).trim();
+  const body = "Name: " + String(data.get("name")).trim() + "\nEmail: " + String(data.get("email")).trim() + "\n\n" + String(data.get("message")).trim();
+  const query = new URLSearchParams({ view: "cm", fs: "1", to: "shawsrishti61@gmail.com", su: subject, body });
+  const draft = window.open("https://mail.google.com/mail/?" + query.toString(), "_blank");
+  if (draft) draft.opener = null;
+  else window.location.assign("https://mail.google.com/mail/?" + query.toString());
+}
+
+document.getElementById("open-email-draft").addEventListener("click", () => {
+  if (!contactForm.reportValidity()) return;
+  openContactEmailDraft(new FormData(contactForm));
+  formNote.textContent = "Your email draft is ready in Gmail. Review it and press Send there.";
+});
+
+contactForm.addEventListener("submit", async event => {
   event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  const subject = encodeURIComponent("Portfolio enquiry from " + data.get("name"));
-  const body = encodeURIComponent(["Name: " + data.get("name"), "Email: " + data.get("email"), "", data.get("message")].join(String.fromCharCode(10)));
-  window.location.href = "mailto:shawsrishti61@gmail.com?subject=" + subject + "&body=" + body;
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  if (data.get("company_website")) return;
+
+  const config = window.PORTFOLIO_CONTACT_CONFIG || {};
+  if (!config.supabaseUrl || !config.supabaseAnonKey || config.supabaseUrl.includes("YOUR_PROJECT")) {
+    formNote.textContent = "Database setup is incomplete, so I opened a Gmail draft. Review it and press Send there.";
+    openContactEmailDraft(data);
+    return;
+  }
+
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  formNote.textContent = "Sending your message…";
+  try {
+    const response = await fetch(config.supabaseUrl.replace(/\/$/, "") + "/rest/v1/contact_messages", {
+      method: "POST",
+      headers: {
+        apikey: config.supabaseAnonKey,
+        Authorization: "Bearer " + config.supabaseAnonKey,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({
+        name: String(data.get("name")).trim(),
+        email: String(data.get("email")).trim(),
+        message: String(data.get("message")).trim()
+      })
+    });
+    if (!response.ok) throw new Error("Contact submission failed");
+    form.reset();
+    formNote.textContent = "Thanks! Your message was sent. I’ll be in touch soon.";
+  } catch (error) {
+    formNote.textContent = "We couldn’t send your message. Please try again or email shawsrishti61@gmail.com.";
+  } finally {
+    button.disabled = false;
+  }
 });
 
 const progressBar = document.getElementById("reading-progress-bar");
