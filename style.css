@@ -41,3 +41,5 @@ header.topbar{clip-path:none}
 .project-grid .project-card:nth-child(1){transition-delay:0s}.project-grid .project-card:nth-child(2){transition-delay:.12s}.project-grid .project-card:nth-child(3){transition-delay:.24s}.project-grid .project-card:nth-child(4){transition-delay:.36s}.project-grid .project-card:nth-child(5){transition-delay:.48s}
 @media(prefers-reduced-motion:reduce){.project-grid .project-card{transition-delay:0s!important}}
 .skill-marquee{overflow-x:auto;mask-image:none;-webkit-mask-image:none;scrollbar-width:thin;scrollbar-color:var(--line) transparent;cursor:grab}.skill-marquee:active{cursor:grabbing}.skill-marquee .marquee-track{animation:none;width:max-content}.skill-marquee:hover .marquee-track{animation:none}
+
+.site-footer.shell{max-width:820px}
